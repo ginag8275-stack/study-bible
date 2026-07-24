@@ -1,0 +1,213 @@
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   LIGHT THEME (Default)
+   ========================================================================== */
+:root,
+.theme-light {
+  --color-background: #FDF8F0;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F5EDDF;
+  --color-primary: #1B2A4A;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #C4A35A;
+  --color-secondary-foreground: #1B2A4A;
+  --color-accent: #8B3A3A;
+  --color-accent-foreground: #FFFFFF;
+  --color-muted: #E8DFD0;
+  --color-muted-foreground: #6B6255;
+  --color-text-verse: #1B1B1B;
+  --color-text-verse-num: #8B3A3A;
+  --color-text-heading: #1B2A4A;
+  --color-text-red: #8B2020;
+  --color-link: #2E4A7A;
+  --color-link-hover: #1B2A4A;
+  --color-border: #D4C9B5;
+  --color-border-focus: #C4A35A;
+  --color-success: #3A6B4F;
+  --color-warning: #8B6F2E;
+  --color-destructive: #8B2020;
+  --color-destructive-foreground: #FFFFFF;
+  --color-highlight: #F5E6C8;
+  --color-overlay: rgba(27, 42, 74, 0.5);
+  --color-panel: #FDF8F0;
+  --color-source-citation: #F0EBDD;
+
+  --font-serif: 'Crimson Text', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
+}
+
+/* ==========================================================================
+   DARK THEME
+   ========================================================================== */
+.dark,
+.theme-dark {
+  --color-background: #0D1321;
+  --color-surface: #1A2744;
+  --color-surface-alt: #213150;
+  --color-primary: #C4A35A;
+  --color-primary-foreground: #0D1321;
+  --color-secondary: #2E4A7A;
+  --color-secondary-foreground: #E8DFD0;
+  --color-accent: #C46B5A;
+  --color-accent-foreground: #FFFFFF;
+  --color-muted: #2A3755;
+  --color-muted-foreground: #8A8FA0;
+  --color-text-verse: #E8DFD0;
+  --color-text-verse-num: #C46B5A;
+  --color-text-heading: #C4A35A;
+  --color-text-red: #D47060;
+  --color-link: #C4A35A;
+  --color-link-hover: #D4BA7A;
+  --color-border: #2A3755;
+  --color-border-focus: #C4A35A;
+  --color-success: #4A8B6F;
+  --color-warning: #C4A35A;
+  --color-destructive: #D47060;
+  --color-destructive-foreground: #0D1321;
+  --color-highlight: rgba(196, 163, 90, 0.15);
+  --color-overlay: rgba(0, 0, 0, 0.7);
+  --color-panel: #152038;
+  --color-source-citation: #1E2B45;
+}
+
+/* ==========================================================================
+   SEPIA THEME
+   ========================================================================== */
+.theme-sepia {
+  --color-background: #F4ECD8;
+  --color-surface: #FDF5E6;
+  --color-surface-alt: #F0E4CC;
+  --color-primary: #5C3D2E;
+  --color-primary-foreground: #FDF5E6;
+  --color-secondary: #8B7355;
+  --color-secondary-foreground: #FDF5E6;
+  --color-accent: #6B3A2E;
+  --color-accent-foreground: #FDF5E6;
+  --color-muted: #DCC8A8;
+  --color-muted-foreground: #8B7355;
+  --color-text-verse: #3C2A1E;
+  --color-text-verse-num: #8B7355;
+  --color-text-heading: #5C3D2E;
+  --color-text-red: #8B2020;
+  --color-link: #6B3A2E;
+  --color-link-hover: #5C3D2E;
+  --color-border: #D0BC9A;
+  --color-border-focus: #8B7355;
+  --color-success: #3A6B4F;
+  --color-warning: #8B6F2E;
+  --color-destructive: #8B2020;
+  --color-destructive-foreground: #FDF5E6;
+  --color-highlight: rgba(139, 115, 85, 0.2);
+  --color-overlay: rgba(92, 61, 46, 0.5);
+  --color-panel: #F4ECD8;
+  --color-source-citation: #EDE0C8;
+}
+
+/* ==========================================================================
+   BASE STYLES
+   ========================================================================== */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-text-verse;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Focus ring */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-[var(--color-border-focus)];
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted rounded-full;
+  }
+
+  /* Scripture text styling */
+  .scripture-text {
+    font-family: var(--font-serif);
+    line-height: 1.75;
+    color: var(--color-text-verse);
+  }
+
+  .scripture-text .verse-number {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    color: var(--color-text-verse-num);
+    vertical-align: super;
+    font-weight: 600;
+    margin-right: 0.25rem;
+    line-height: 1;
+  }
+
+  .scripture-text .red-letter {
+    color: var(--color-text-red);
+  }
+
+  /* Manuscript drop cap — desktop only */
+  @media (min-width: 1024px) {
+    .drop-cap-first::first-letter {
+      font-family: var(--font-serif);
+      font-size: 3.5rem;
+      float: left;
+      line-height: 0.8;
+      padding-right: 0.5rem;
+      padding-top: 0.25rem;
+      color: var(--color-primary);
+      font-weight: 700;
+    }
+  }
+
+  /* Reading ribbon (desktop) */
+  @media (min-width: 1024px) {
+    .reading-ribbon {
+      border-left: 2px solid var(--color-secondary);
+      padding-left: 1.5rem;
+    }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ==========================================================================
+   UTILITY CLASSES
+   ========================================================================== */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .tap-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
