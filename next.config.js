@@ -18,12 +18,7 @@ try {
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**.supabase.co',
-      },
-    ],
+    remotePatterns: [],
   },
   async headers() {
     return [
@@ -43,7 +38,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https:",
               "font-src 'self' https://fonts.gstatic.com",
-              "connect-src 'self' https://*.supabase.co",
+              "connect-src 'self'",
               "frame-ancestors 'none'",
             ].join('; '),
           },
@@ -112,4 +107,4 @@ const pwaConfig = {
   ],
 };
 
-module.exports = withPWA({ ...nextConfig, pwa: pwaConfig });
+module.exports = withPWA(pwaConfig)(nextConfig);

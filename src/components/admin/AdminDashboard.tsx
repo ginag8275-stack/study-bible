@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   BarChart3,
   Settings2,
+  type LucideIcon,
 } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
@@ -33,7 +34,7 @@ interface HealthIndicator {
   label: string;
   status: 'operational' | 'degraded' | 'down';
   detail: string;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: LucideIcon;
 }
 
 interface AiDay {
@@ -67,7 +68,7 @@ const healthIndicators: HealthIndicator[] = [
   { label: 'API', status: 'operational', detail: 'All endpoints responding', icon: Server },
   { label: 'Database', status: 'degraded', detail: 'Not connected — using demo data', icon: Activity },
   { label: 'AI Service', status: 'operational', detail: 'Demo seed provider active', icon: Brain },
-  { label: 'Auth', status: 'operational', detail: 'Supabase Auth operational', icon: ShieldCheck },
+  { label: 'Auth', status: 'operational', detail: 'App auth operational (Postgres sessions)', icon: ShieldCheck },
 ];
 
 const aiDays: AiDay[] = [
@@ -148,7 +149,7 @@ function StatCard({
   badge,
   badgeColor = 'text-success bg-success/10',
 }: {
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: LucideIcon;
   label: string;
   value: string | number;
   badge?: string;
@@ -191,7 +192,7 @@ function SectionHeader({
   icon: Icon,
   title,
 }: {
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: LucideIcon;
   title: string;
 }) {
   return (
@@ -518,7 +519,7 @@ export function AdminDashboard() {
       <div className="rounded-lg border border-border bg-surface-alt p-4">
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <BarChart3 className="h-4 w-4 text-secondary" strokeWidth={1.5} />
-          Admin dashboard is in demo mode. Connect Supabase for live data, feature-flag toggling,
+          Admin dashboard is in demo mode. Connect the database for live data, feature-flag toggling,
           and real-time analytics.
         </p>
       </div>

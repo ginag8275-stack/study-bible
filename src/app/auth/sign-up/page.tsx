@@ -83,10 +83,8 @@ export default function SignUpPage() {
         if (result) {
           setError(result.message);
         } else {
-          // Show success — user needs to check email
-          setError(null);
-          // Navigate to a success state or show inline success
-          router.push('/auth/sign-in?signup=success');
+          // Account created — the session was set server-side (auto sign-in).
+          router.replace('/');
         }
       } catch {
         setError('An unexpected error occurred. Please try again.');

@@ -289,7 +289,8 @@ export const WORD_MAPPINGS: Record<number, (string | null)[]> = {
     null,       // a
     'G3140',    // witness,
     null,       // to
-    'G3140',    // bear witness
+    'G3140',    // bear
+    null,       // witness
     null,       // of
     null,       // the
     'G5457',    // Light,
@@ -311,7 +312,8 @@ export const WORD_MAPPINGS: Record<number, (string | null)[]> = {
     null,       // was
     null,       // sent
     null,       // to
-    'G3140',    // bear witness
+    'G3140',    // bear
+    null,       // witness
     null,       // of
     null,       // that
     'G5457',    // Light.

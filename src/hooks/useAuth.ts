@@ -1,155 +1,107 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getBrowserClient } from '@/lib/supabase/client';
-import type { User, Session } from '@supabase/supabase-js';
+import { useCallback, useEffect, useState } from 'react';
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  displayName: string;
+  role: string;
+}
 
 export interface AuthError {
   message: string;
   field?: string;
 }
 
+interface AuthSession {
+  user: SessionUser | null;
+}
+
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const supabase = useMemo(() => getBrowserClient(), []);
-
   useEffect(() => {
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+    let cancelled = false;
 
-    // Initial session check
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+    async function loadSession() {
+      try {
+        const res = await fetch('/api/auth/session', { cache: 'no-store' });
+        if (res.ok) {
+          const data: AuthSession = await res.json();
+          if (!cancelled) setUser(data.user ?? null);
+        }
+      } catch {
+        // Treat any failure as signed-out; the page will prompt sign-in.
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
 
-    return () => subscription.unsubscribe();
-  }, [supabase]);
+    loadSession();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /** POST to an auth endpoint; returns the parsed error message, if any. */
+  async function postAuth(
+    path: string,
+    payload: Record<string, string>,
+  ): Promise<AuthError | null> {
+    try {
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { message: data.error ?? 'Something went wrong. Please try again.' };
+      }
+      if (data.user) setUser(data.user);
+      return null;
+    } catch {
+      return {
+        message: 'A network error occurred. Please check your connection and try again.',
+      };
+    }
+  }
 
   /**
    * Sign in with email and password.
    * Returns `null` on success, or an AuthError on failure.
    */
-  const signIn = useCallback(
-    async (
-      email: string,
-      password: string,
-    ): Promise<AuthError | null> => {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        return { message: humanizeAuthError(error) };
-      }
-      return null;
-    },
-    [supabase],
-  );
+  const signIn = useCallback(async (email: string, password: string): Promise<AuthError | null> => {
+    return postAuth('/api/auth/sign-in', { email, password });
+  }, []);
 
   /**
    * Sign up with email, password, and display name.
-   * Returns `null` on success, or an AuthError on failure.
+   * Creates the account and signs the user in (no email confirmation step).
    */
   const signUp = useCallback(
-    async (
-      email: string,
-      password: string,
-      displayName: string,
-    ): Promise<AuthError | null> => {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { display_name: displayName },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
-        },
-      });
-
-      if (error) {
-        return { message: humanizeAuthError(error) };
-      }
-      return null;
+    async (email: string, password: string, displayName: string): Promise<AuthError | null> => {
+      return postAuth('/api/auth/sign-up', { email, password, displayName });
     },
-    [supabase],
+    [],
   );
 
   /**
    * Sign out the current user.
    */
   const signOut = useCallback(async (): Promise<AuthError | null> => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      return { message: humanizeAuthError(error) };
-    }
-    return null;
-  }, [supabase]);
-
-  /**
-   * Send a password reset email.
-   * Returns `null` on success, or an AuthError on failure.
-   */
-  const resetPassword = useCallback(
-    async (email: string): Promise<AuthError | null> => {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/callback?reset=true`,
-      });
-
-      if (error) {
-        return { message: humanizeAuthError(error) };
-      }
-      return null;
-    },
-    [supabase],
-  );
+    const error = await postAuth('/api/auth/sign-out', {});
+    if (!error) setUser(null);
+    return error;
+  }, []);
 
   return {
     user,
-    session,
     loading,
     signIn,
     signUp,
     signOut,
-    resetPassword,
-    supabase,
   };
-}
-
-/**
- * Maps Supabase auth errors to human-readable messages.
- */
-function humanizeAuthError(error: { message: string; status?: number }): string {
-  const msg = error.message.toLowerCase();
-
-  if (msg.includes('invalid login credentials') || msg.includes('invalid email or password')) {
-    return 'Invalid email or password. Please try again.';
-  }
-  if (msg.includes('email not confirmed')) {
-    return 'Please check your email and confirm your account before signing in.';
-  }
-  if (msg.includes('user already registered') || msg.includes('already exists')) {
-    return 'An account with this email already exists.';
-  }
-  if (msg.includes('password') && msg.includes('length')) {
-    return 'Password must be at least 8 characters long.';
-  }
-  if (msg.includes('rate limit') || msg.includes('too many requests')) {
-    return 'Too many attempts. Please wait a moment and try again.';
-  }
-  if (msg.includes('network') || msg.includes('fetch')) {
-    return 'A network error occurred. Please check your connection and try again.';
-  }
-
-  // Fallback: return the original message but clean up tech jargon
-  return error.message.replace(/^AuthApiError:\s*/i, '');
 }

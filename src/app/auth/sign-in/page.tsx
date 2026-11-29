@@ -125,8 +125,7 @@ function SignInForm() {
               <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
                 <CheckCircle2 className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
                 <span>
-                  Account created! Please check your email to confirm your
-                  address, then sign in.
+                  Account created! You are already signed in.
                 </span>
               </div>
             )}
@@ -208,13 +207,7 @@ function SignInForm() {
         </form>
 
         <CardFooter className="flex flex-col space-y-2">
-          <div className="flex w-full items-center justify-between text-sm">
-            <Link
-              href="/auth/reset-password"
-              className="text-link hover:text-link-hover transition-colors"
-            >
-              Forgot password?
-            </Link>
+          <div className="flex w-full items-center justify-end text-sm">
             <Link
               href="/auth/sign-up"
               className="text-link hover:text-link-hover transition-colors"
