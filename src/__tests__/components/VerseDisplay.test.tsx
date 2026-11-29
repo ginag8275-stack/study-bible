@@ -103,9 +103,10 @@ describe('VerseDisplay — verse rendering', () => {
 
   it('renders verse text content', () => {
     renderVerseDisplay();
-    expect(
-      screen.getByText(/In the beginning was the Word/)
-    ).toBeDefined();
+    // Verse text is split into individual tappable word spans, so match
+    // against the verse element's full text content.
+    const verse1 = screen.getByLabelText('Verse 1');
+    expect(verse1.textContent).toMatch(/In the beginning was the Word/);
   });
 
   it('renders each verse in a group with aria-label', () => {
@@ -238,7 +239,9 @@ describe('VerseDisplay — highlight colors', () => {
     });
     const verse1 = screen.getByLabelText('Verse 1');
     expect(verse1.getAttribute('style')).toContain('background-color');
-    expect(verse1.getAttribute('style')).toContain('FFEB3B');
+    // The component appends alpha 33 (20% opacity) to the hex for readability;
+    // jsdom serializes #FFEB3B33 as rgba(255, 235, 59, 0.2).
+    expect(verse1.getAttribute('style')).toContain('rgba(255, 235, 59');
   });
 
   it('shows highlight color indicator dot', () => {

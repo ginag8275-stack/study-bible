@@ -10,6 +10,7 @@ import {
   MessageCircle,
   AlertCircle,
   ExternalLink,
+  type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import type { VerseData } from '@/lib/bible/data';
@@ -76,7 +77,7 @@ function SectionLabel({
   icon: Icon,
   label,
 }: {
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: LucideIcon;
   label: string;
 }) {
   return (
