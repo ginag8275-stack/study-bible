@@ -16,6 +16,9 @@ try {
 }
 
 const nextConfig = {
+  // Package the Node runtime so OVELU can deploy without Replit or Vercel.
+  // Deployment still requires an approved Node/Passenger-capable host.
+  output: 'standalone',
   reactStrictMode: true,
   images: {
     remotePatterns: [],
